@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Kalkulator Matriks</title>
+
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+
+<body>
+
+<header class="topbar">
+
+    <div class="brand">
+        <div class="brand-mark">M</div>
+
+        <div class="brand-text">
+            <h1>KALKULATOR MATRIKS</h1>
+            <p>Perhitungan matriks dengan langkah yang mudah dipahami</p>
+        </div>
+    </div>
+
+    <button id="themeButton" class="theme-button">
+        ☀ <span>Terang</span>
+    </button>
+
+</header>
+
+
+<main class="app">
+
+    <!-- ================================
+         01. ATUR MATRIKS
+    ================================= -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div class="step-number">01</div>
+
+            <div>
+                <span class="eyebrow">PENGATURAN</span>
+                <h2>Atur Matriks</h2>
+                <p>Tentukan ukuran matriks yang digunakan.</p>
+            </div>
+
+        </div>
+
+
+        <div class="matrix-settings">
+
+            <!-- MATRiks A -->
+
+            <div class="matrix-setting">
+
+                <div class="matrix-badge">
+                    A
+                </div>
+
+                <div class="setting-main">
+
+                    <h3>Matriks A</h3>
+
+                    <div class="dimension-row">
+
+                        <label>
+                            <span>Baris</span>
+
+                            <select id="rowsA">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3" selected>3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </label>
+
+                        <strong>×</strong>
+
+                        <label>
+                            <span>Kolom</span>
+
+                            <select id="colsA">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3" selected>3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+
+            <!-- MATRiks B -->
+
+            <div
+                class="matrix-setting"
+                id="matrixSettingB"
+            >
+
+                <div class="matrix-badge badge-b">
+                    B
+                </div>
+
+                <div class="setting-main">
+
+                    <h3>Matriks B</h3>
+
+                    <div class="dimension-row">
+
+                        <label>
+                            <span>Baris</span>
+
+                            <select id="rowsB">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3" selected>3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </label>
+
+                        <strong>×</strong>
+
+                        <label>
+                            <span>Kolom</span>
+
+                            <select id="colsB">
+                                <option value="1">1</option>
+                                <option value="2">2</option>
+                                <option value="3" selected>3</option>
+                                <option value="4">4</option>
+                                <option value="5">5</option>
+                            </select>
+                        </label>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================
+         02. INPUT
+    ================================= -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div class="step-number">02</div>
+
+            <div>
+                <span class="eyebrow">INPUT</span>
+                <h2>Masukkan Nilai Matriks</h2>
+                <p>Masukkan nilai setiap elemen matriks.</p>
+            </div>
+
+        </div>
+
+
+        <div class="matrix-input-area">
+
+            <!-- A -->
+
+            <div class="matrix-card">
+
+                <div class="matrix-card-header">
+
+                    <div>
+                        <span class="matrix-name">
+                            MATRIKS A
+                        </span>
+
+                        <span
+                            id="sizeA"
+                            class="matrix-size"
+                        >
+                            3 × 3
+                        </span>
+                    </div>
+
+                </div>
+
+                <div
+                    id="matrixA"
+                    class="matrix-grid"
+                ></div>
+
+            </div>
+
+
+            <!-- B -->
+
+            <div
+                id="matrixBoxB"
+                class="matrix-card"
+            >
+
+                <div class="matrix-card-header">
+
+                    <div>
+                        <span class="matrix-name">
+                            MATRIKS B
+                        </span>
+
+                        <span
+                            id="sizeB"
+                            class="matrix-size"
+                        >
+                            3 × 3
+                        </span>
+                    </div>
+
+                </div>
+
+                <div
+                    id="matrixB"
+                    class="matrix-grid"
+                ></div>
+
+            </div>
+
+        </div>
+
+
+        <div class="input-note">
+
+            <span>i</span>
+
+            <p>
+                Nilai awal setiap elemen adalah
+                <b>0</b>.
+                Bilangan dapat ditulis dalam bentuk
+                bulat, desimal, negatif, atau pecahan seperti
+                <b>1/2</b>.
+            </p>
+
+        </div>
+
+
+        <!-- BERSIHKAN DI BAGIAN 02 -->
+
+        <div class="clear-area">
+
+            <button
+                id="clearButton"
+                class="clear-button"
+            >
+                ↺ Bersihkan Nilai
+            </button>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================
+         03. OPERASI
+    ================================= -->
+
+    <section class="panel">
+
+        <div class="panel-heading">
+
+            <div class="step-number">03</div>
+
+            <div>
+                <span class="eyebrow">OPERASI</span>
+                <h2>Pilih Operasi</h2>
+                <p>Pilih jenis perhitungan matriks.</p>
+            </div>
+
+        </div>
+
+
+        <div class="operation-grid">
+
+            <button
+                class="operation"
+                data-operation="add"
+            >
+                <span class="op-symbol">+</span>
+
+                <span>
+                    <b>Penjumlahan</b>
+                    <small>A + B</small>
+                </span>
+            </button>
+
+
+            <button
+                class="operation"
+                data-operation="subtract"
+            >
+                <span class="op-symbol">−</span>
+
+                <span>
+                    <b>Pengurangan</b>
+                    <small>A − B</small>
+                </span>
+            </button>
+
+
+            <button
+                class="operation"
+                data-operation="multiply"
+            >
+                <span class="op-symbol">×</span>
+
+                <span>
+                    <b>Perkalian</b>
+                    <small>A × B</small>
+                </span>
+            </button>
+
+
+            <button
+                class="operation"
+                data-operation="transpose"
+            >
+                <span class="op-symbol">T</span>
+
+                <span>
+                    <b>Transpose</b>
+                    <small>Aᵀ</small>
+                </span>
+            </button>
+
+
+            <button
+                class="operation"
+                data-operation="determinant"
+            >
+                <span class="op-symbol">|A|</span>
+
+                <span>
+                    <b>Determinan</b>
+                    <small>det(A)</small>
+                </span>
+            </button>
+
+
+            <button
+                class="operation"
+                data-operation="inverse"
+            >
+                <span class="op-symbol">A⁻¹</span>
+
+                <span>
+                    <b>Invers</b>
+                    <small>A⁻¹</small>
+                </span>
+            </button>
+
+
+            <button
+                class="operation"
+                data-operation="gauss"
+            >
+                <span class="op-symbol">G</span>
+
+                <span>
+                    <b>Eliminasi Gauss</b>
+                    <small>REF</small>
+                </span>
+            </button>
+
+
+            <button
+                class="operation"
+                data-operation="gauss-jordan"
+            >
+                <span class="op-symbol">GJ</span>
+
+                <span>
+                    <b>Gauss-Jordan</b>
+                    <small>RREF</small>
+                </span>
+            </button>
+
+
+            <button
+                class="operation"
+                data-operation="lu"
+            >
+                <span class="op-symbol">LU</span>
+
+                <span>
+                    <b>Dekomposisi LU</b>
+                    <small>A = LU</small>
+                </span>
+            </button>
+
+
+            <button
+                class="operation"
+                data-operation="linear"
+            >
+                <span class="op-symbol">Ax</span>
+
+                <span>
+                    <b>Persamaan Linear</b>
+                    <small>Ax = b</small>
+                </span>
+            </button>
+
+        </div>
+
+
+        <div class="operation-info">
+
+            <div class="selected-indicator"></div>
+
+            <div>
+
+                <b id="selectedOperation">
+                    Belum ada operasi dipilih
+                </b>
+
+                <p id="operationDescription">
+                    Silakan pilih salah satu operasi di atas.
+                </p>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <!-- ================================
+         HITUNG
+    ================================= -->
+
+    <section
+        id="calculateArea"
+        class="calculate-area hidden"
+    >
+
+        <button
+            id="calculateButton"
+            class="calculate-button"
+        >
+            <span>HITUNG MATRIKS</span>
+            <strong>→</strong>
+        </button>
+
+    </section>
+
+
+    <!-- ERROR -->
+
+    <div
+        id="errorBox"
+        class="error-box"
+    ></div>
+
+
+    <!-- ================================
+         HASIL
+    ================================= -->
+
+    <section
+        id="resultSection"
+        class="panel hidden"
+    >
+
+        <div class="panel-heading">
+
+            <div class="step-number result-step">
+                ✓
+            </div>
+
+            <div>
+                <span class="eyebrow">HASIL</span>
+
+                <h2>Hasil Perhitungan</h2>
+
+                <p id="resultDescription">
+                    Hasil operasi matriks.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div
+            id="resultContent"
+            class="result-content"
+        ></div>
+
+    </section>
+
+
+    <!-- ================================
+         LANGKAH
+    ================================= -->
+
+    <section
+        id="stepsSection"
+        class="panel hidden"
+    >
+
+        <div class="panel-heading">
+
+            <div class="step-number">
+                04
+            </div>
+
+            <div>
+                <span class="eyebrow">PROSES</span>
+
+                <h2>Langkah Perhitungan</h2>
+
+                <p>
+                    Setiap proses ditampilkan secara berurutan.
+                </p>
+            </div>
+
+        </div>
+
+
+        <div
+            id="stepsContent"
+            class="steps-content"
+        ></div>
+
+    </section>
+
+</main>
+
+</body>
+</html>
