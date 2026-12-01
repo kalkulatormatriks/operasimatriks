@@ -3249,3 +3249,1218 @@ function hideError() {
 createMatrices();
 
 updateOperationInterface();
+/* =========================================================
+   FINAL FIX RREF 1 x 1 SAMPAI 1000 x 1000
+   TEMPEL DI PALING BAWAH script.js
+========================================================= */
+
+(function () {
+
+    "use strict";
+
+
+    /* =====================================================
+       KONFIGURASI
+    ===================================================== */
+
+    const RREF_MAX_SIZE = 1000;
+
+    const NORMAL_MAX_SIZE = 5;
+
+    const LARGE_MATRIX_LIMIT = 100;
+
+
+    /* =====================================================
+       ELEMENT
+    ===================================================== */
+
+    const rowsAElement =
+        document.getElementById("rowsA");
+
+    const colsAElement =
+        document.getElementById("colsA");
+
+    const rowsBElement =
+        document.getElementById("rowsB");
+
+    const colsBElement =
+        document.getElementById("colsB");
+
+    const matrixAElement =
+        document.getElementById("matrixA");
+
+    const matrixBElement =
+        document.getElementById("matrixB");
+
+
+    /* =====================================================
+       BUAT OPTION 1 - 1000
+    ===================================================== */
+
+    function addSizeOptions(select) {
+
+        if (!select) return;
+
+
+        const currentValue =
+            Number(select.value) || 3;
+
+
+        /*
+         * Tambahkan option 1 sampai 1000
+         */
+
+        const existing =
+            new Set(
+                Array.from(
+                    select.options
+                ).map(function (option) {
+
+                    return Number(
+                        option.value
+                    );
+
+                })
+            );
+
+
+        for (
+            let i = 1;
+            i <= RREF_MAX_SIZE;
+            i++
+        ) {
+
+            if (
+                !existing.has(i)
+            ) {
+
+                const option =
+                    document.createElement(
+                        "option"
+                    );
+
+                option.value =
+                    String(i);
+
+                option.textContent =
+                    String(i);
+
+                select.appendChild(
+                    option
+                );
+
+            }
+
+        }
+
+
+        /*
+         * Kembalikan nilai sebelumnya
+         */
+
+        select.value =
+            String(currentValue);
+
+    }
+
+
+    /* =====================================================
+       KEMBALIKAN OPTION KE 1 - 5
+    ===================================================== */
+
+    function restoreNormalOptions(select) {
+
+        if (!select) return;
+
+
+        const currentValue =
+            Number(select.value) || 3;
+
+
+        Array.from(
+            select.options
+        ).forEach(function (option) {
+
+            if (
+                Number(option.value) >
+                NORMAL_MAX_SIZE
+            ) {
+
+                option.remove();
+
+            }
+
+        });
+
+
+        /*
+         * Jika sebelumnya 1000
+         * lalu pindah operasi,
+         * kembalikan ke 5.
+         */
+
+        if (
+            currentValue >
+            NORMAL_MAX_SIZE
+        ) {
+
+            select.value =
+                "5";
+
+        }
+
+        else {
+
+            select.value =
+                String(currentValue);
+
+        }
+
+    }
+
+
+    /* =====================================================
+       UPDATE UKURAN BERDASARKAN OPERASI
+    ===================================================== */
+
+    function updateRREFSizeOptions() {
+
+        const isRREF =
+            typeof currentOperation !==
+            "undefined" &&
+            currentOperation ===
+                "gauss-jordan";
+
+
+        const selects = [
+
+            rowsAElement,
+            colsAElement,
+            rowsBElement,
+            colsBElement
+
+        ];
+
+
+        selects.forEach(function (select) {
+
+            if (!select) return;
+
+
+            if (isRREF) {
+
+                addSizeOptions(
+                    select
+                );
+
+            }
+
+            else {
+
+                restoreNormalOptions(
+                    select
+                );
+
+            }
+
+        });
+
+    }
+
+
+    /* =====================================================
+       SNAPSHOT MATRIX
+    ===================================================== */
+
+    function rrefSnapshotMatrix(
+        container
+    ) {
+
+        if (!container) {
+
+            return [];
+
+        }
+
+
+        /*
+         * MATRIX BESAR
+         */
+
+        if (
+            container._largeRREF
+        ) {
+
+            return {
+
+                __largeRREF: true,
+
+                rows:
+                    container._largeRREF.rows,
+
+                cols:
+                    container._largeRREF.cols,
+
+                data:
+                    new Float64Array(
+                        container._largeRREF.data
+                    )
+
+            };
+
+        }
+
+
+        /*
+         * MATRIX NORMAL
+         */
+
+        const inputs =
+            container.querySelectorAll(
+                ".matrix-cell"
+            );
+
+
+        if (!inputs.length) {
+
+            return [];
+
+        }
+
+
+        const matrix = [];
+
+
+        inputs.forEach(function (input) {
+
+            const r =
+                Number(
+                    input.dataset.row
+                );
+
+            const c =
+                Number(
+                    input.dataset.col
+                );
+
+
+            if (!matrix[r]) {
+
+                matrix[r] = [];
+
+            }
+
+
+            matrix[r][c] =
+                input.value;
+
+        });
+
+
+        return matrix;
+
+    }
+
+
+    /* =====================================================
+       CREATE MATRIX INPUTS
+    ===================================================== */
+
+    function rrefCreateMatrixInputs(
+        container,
+        rows,
+        cols,
+        oldValues,
+        prefix
+    ) {
+
+        if (!container) {
+
+            return;
+
+        }
+
+
+        /*
+         * Hapus tampilan lama
+         */
+
+        container.innerHTML =
+            "";
+
+
+        container._largeRREF =
+            null;
+
+
+        /*
+         * =================================================
+         * MATRIX BESAR KHUSUS RREF
+         * =================================================
+         */
+
+        if (
+            currentOperation ===
+                "gauss-jordan" &&
+            rows * cols >
+                LARGE_MATRIX_LIMIT
+        ) {
+
+            createLargeRREFMatrix(
+                container,
+                rows,
+                cols,
+                oldValues
+            );
+
+            return;
+
+        }
+
+
+        /*
+         * =================================================
+         * MATRIX NORMAL
+         * =================================================
+         */
+
+        container.style.display =
+            "grid";
+
+
+        container.style.gridTemplateColumns =
+            `repeat(${cols}, 62px)`;
+
+
+        container.style.width =
+            "";
+
+
+        container.style.height =
+            "";
+
+
+        container.style.overflow =
+            "";
+
+
+        /*
+         * =================================================
+         * BUAT CELL
+         * =================================================
+         */
+
+        for (
+            let r = 0;
+            r < rows;
+            r++
+        ) {
+
+            for (
+                let c = 0;
+                c < cols;
+                c++
+            ) {
+
+                const wrapper =
+                    document.createElement(
+                        "div"
+                    );
+
+                wrapper.className =
+                    "cell-wrap";
+
+
+                const input =
+                    document.createElement(
+                        "input"
+                    );
+
+
+                input.type =
+                    "text";
+
+
+                input.inputMode =
+                    "decimal";
+
+
+                input.autocomplete =
+                    "off";
+
+
+                input.spellcheck =
+                    false;
+
+
+                input.className =
+                    "matrix-cell";
+
+
+                input.dataset.row =
+                    r;
+
+
+                input.dataset.col =
+                    c;
+
+
+                /*
+                 * Nilai lama
+                 */
+
+                if (
+                    oldValues &&
+                    !oldValues.__largeRREF &&
+                    oldValues[r] &&
+                    oldValues[r][c] !==
+                        undefined
+                ) {
+
+                    input.value =
+                        oldValues[r][c];
+
+                }
+
+                else {
+
+                    input.value =
+                        "0";
+
+                }
+
+
+                /*
+                 * CONTROL
+                 */
+
+                const controls =
+                    document.createElement(
+                        "div"
+                    );
+
+                controls.className =
+                    "cell-controls";
+
+
+                const up =
+                    document.createElement(
+                        "button"
+                    );
+
+                up.type =
+                    "button";
+
+                up.textContent =
+                    "▲";
+
+
+                const down =
+                    document.createElement(
+                        "button"
+                    );
+
+                down.type =
+                    "button";
+
+                down.textContent =
+                    "▼";
+
+
+                up.addEventListener(
+                    "mousedown",
+                    function (event) {
+
+                        event.preventDefault();
+
+
+                        if (
+                            typeof changeCellValue ===
+                            "function"
+                        ) {
+
+                            changeCellValue(
+                                input,
+                                1
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                down.addEventListener(
+                    "mousedown",
+                    function (event) {
+
+                        event.preventDefault();
+
+
+                        if (
+                            typeof changeCellValue ===
+                            "function"
+                        ) {
+
+                            changeCellValue(
+                                input,
+                                -1
+                            );
+
+                        }
+
+                    }
+                );
+
+
+                controls.appendChild(
+                    up
+                );
+
+                controls.appendChild(
+                    down
+                );
+
+
+                wrapper.appendChild(
+                    input
+                );
+
+                wrapper.appendChild(
+                    controls
+                );
+
+
+                container.appendChild(
+                    wrapper
+                );
+
+            }
+
+        }
+
+    }
+
+
+    /* =====================================================
+       MATRIX BESAR RREF
+    ===================================================== */
+
+    function createLargeRREFMatrix(
+        container,
+        rows,
+        cols,
+        oldValues
+    ) {
+
+        /*
+         * Jangan gunakan grid normal.
+         */
+
+        container.style.display =
+            "block";
+
+
+        container.style.gridTemplateColumns =
+            "";
+
+
+        container.style.width =
+            "100%";
+
+
+        container.style.overflow =
+            "visible";
+
+
+        const CELL_WIDTH = 70;
+
+        const CELL_HEIGHT = 46;
+
+
+        /*
+         * Data matriks
+         */
+
+        const data =
+            new Float64Array(
+                rows * cols
+            );
+
+
+        /*
+         * =================================================
+         * COPY DATA LAMA
+         * =================================================
+         */
+
+        if (
+            oldValues &&
+            oldValues.__largeRREF
+        ) {
+
+            const oldRows =
+                oldValues.rows;
+
+            const oldCols =
+                oldValues.cols;
+
+
+            const copyRows =
+                Math.min(
+                    rows,
+                    oldRows
+                );
+
+
+            const copyCols =
+                Math.min(
+                    cols,
+                    oldCols
+                );
+
+
+            for (
+                let r = 0;
+                r < copyRows;
+                r++
+            ) {
+
+                for (
+                    let c = 0;
+                    c < copyCols;
+                    c++
+                ) {
+
+                    data[
+                        r * cols + c
+                    ] =
+                        oldValues.data[
+                            r * oldCols + c
+                        ];
+
+                }
+
+            }
+
+        }
+
+
+        /*
+         * =================================================
+         * COPY DARI MATRIX NORMAL
+         * =================================================
+         */
+
+        else if (
+            Array.isArray(
+                oldValues
+            )
+        ) {
+
+            for (
+                let r = 0;
+                r <
+                Math.min(
+                    rows,
+                    oldValues.length
+                );
+                r++
+            ) {
+
+                if (
+                    !oldValues[r]
+                ) {
+
+                    continue;
+
+                }
+
+
+                for (
+                    let c = 0;
+                    c <
+                    Math.min(
+                        cols,
+                        oldValues[r].length
+                    );
+                    c++
+                ) {
+
+                    const value =
+                        parseNumber(
+                            oldValues[r][c]
+                        );
+
+
+                    if (
+                        value !== null
+                    ) {
+
+                        data[
+                            r * cols + c
+                        ] =
+                            value;
+
+                    }
+
+                }
+
+            }
+
+        }
+
+
+        /*
+         * Simpan data internal
+         */
+
+        container._largeRREF = {
+
+            rows:
+                rows,
+
+            cols:
+                cols,
+
+            data:
+                data
+
+        };
+
+
+        /*
+         * =================================================
+         * VIEWPORT
+         * =================================================
+         */
+
+        const viewport =
+            document.createElement(
+                "div"
+            );
+
+        viewport.className =
+            "rref-large-viewport";
+
+
+        const content =
+            document.createElement(
+                "div"
+            );
+
+        content.className =
+            "rref-large-content";
+
+
+        content.style.width =
+            `${cols * CELL_WIDTH}px`;
+
+
+        content.style.height =
+            `${rows * CELL_HEIGHT}px`;
+
+
+        viewport.appendChild(
+            content
+        );
+
+
+        container.appendChild(
+            viewport
+        );
+
+
+        let renderPending =
+            false;
+
+
+        /* =================================================
+           RENDER CELL YANG TERLIHAT
+        ================================================= */
+
+        function renderVisible() {
+
+            renderPending =
+                false;
+
+
+            const scrollTop =
+                viewport.scrollTop;
+
+
+            const scrollLeft =
+                viewport.scrollLeft;
+
+
+            const width =
+                viewport.clientWidth;
+
+
+            const height =
+                viewport.clientHeight;
+
+
+            const firstRow =
+                Math.max(
+                    0,
+
+                    Math.floor(
+                        scrollTop /
+                        CELL_HEIGHT
+                    ) - 2
+                );
+
+
+            const firstCol =
+                Math.max(
+                    0,
+
+                    Math.floor(
+                        scrollLeft /
+                        CELL_WIDTH
+                    ) - 2
+                );
+
+
+            const rowCount =
+                Math.ceil(
+                    height /
+                    CELL_HEIGHT
+                ) + 4;
+
+
+            const colCount =
+                Math.ceil(
+                    width /
+                    CELL_WIDTH
+                ) + 4;
+
+
+            const lastRow =
+                Math.min(
+                    rows,
+
+                    firstRow +
+                    rowCount
+                );
+
+
+            const lastCol =
+                Math.min(
+                    cols,
+
+                    firstCol +
+                    colCount
+                );
+
+
+            content.innerHTML =
+                "";
+
+
+            /*
+             * Hanya cell yang terlihat
+             * yang dibuat.
+             */
+
+            for (
+                let r = firstRow;
+                r < lastRow;
+                r++
+            ) {
+
+                for (
+                    let c = firstCol;
+                    c < lastCol;
+                    c++
+                ) {
+
+                    const cell =
+                        document.createElement(
+                            "div"
+                        );
+
+                    cell.className =
+                        "rref-large-cell";
+
+
+                    cell.style.left =
+                        `${c * CELL_WIDTH}px`;
+
+
+                    cell.style.top =
+                        `${r * CELL_HEIGHT}px`;
+
+
+                    const input =
+                        document.createElement(
+                            "input"
+                        );
+
+
+                    input.type =
+                        "text";
+
+
+                    input.inputMode =
+                        "decimal";
+
+
+                    input.autocomplete =
+                        "off";
+
+
+                    input.spellcheck =
+                        false;
+
+
+                    input.className =
+                        "matrix-cell";
+
+
+                    input.dataset.row =
+                        r;
+
+
+                    input.dataset.col =
+                        c;
+
+
+                    const index =
+                        r * cols + c;
+
+
+                    input.value =
+                        typeof formatInputNumber ===
+                        "function"
+                            ? formatInputNumber(
+                                data[index]
+                            )
+                            : String(
+                                data[index]
+                            );
+
+
+                    /*
+                     * SIMPAN NILAI
+                     */
+
+                    input.addEventListener(
+                        "change",
+                        function () {
+
+                            const value =
+                                parseNumber(
+                                    input.value
+                                );
+
+
+                            if (
+                                value !== null
+                            ) {
+
+                                data[index] =
+                                    value;
+
+                            }
+
+                            else {
+
+                                input.value =
+                                    typeof formatInputNumber ===
+                                    "function"
+                                        ? formatInputNumber(
+                                            data[index]
+                                        )
+                                        : String(
+                                            data[index]
+                                        );
+
+                            }
+
+                        }
+                    );
+
+
+                    cell.appendChild(
+                        input
+                    );
+
+
+                    content.appendChild(
+                        cell
+                    );
+
+                }
+
+            }
+
+        }
+
+
+        /*
+         * Scroll
+         */
+
+        viewport.addEventListener(
+            "scroll",
+            function () {
+
+                if (
+                    renderPending
+                ) {
+
+                    return;
+
+                }
+
+
+                renderPending =
+                    true;
+
+
+                requestAnimationFrame(
+                    renderVisible
+                );
+
+            }
+        );
+
+
+        /*
+         * Render awal
+         */
+
+        setTimeout(
+            function () {
+
+                renderVisible();
+
+            },
+            0
+        );
+
+    }
+
+
+    /* =====================================================
+       OVERRIDE FUNGSI ASLI
+    ===================================================== */
+
+    window.snapshotMatrix =
+        rrefSnapshotMatrix;
+
+
+    window.createMatrixInputs =
+        rrefCreateMatrixInputs;
+
+
+    /*
+     * createMatrices asli akan tetap
+     * memanggil createMatrixInputs()
+     * yang sekarang sudah diganti.
+     */
+
+
+    /* =====================================================
+       UPDATE SAAT OPERASI DIGANTI
+    ===================================================== */
+
+    const operationButtons =
+        document.querySelectorAll(
+            ".operation"
+        );
+
+
+    operationButtons.forEach(
+        function (button) {
+
+            button.addEventListener(
+                "click",
+                function () {
+
+                    /*
+                     * Handler asli sudah lebih dulu
+                     * mengubah currentOperation.
+                     */
+
+                    setTimeout(
+                        function () {
+
+                            updateRREFSizeOptions();
+
+                            /*
+                             * Buat ulang matrix
+                             * menggunakan ukuran baru.
+                             */
+
+                            if (
+                                typeof createMatrices ===
+                                "function"
+                            ) {
+
+                                createMatrices();
+
+                            }
+
+                        },
+                        0
+                    );
+
+                }
+            );
+
+        }
+    );
+
+
+    /* =====================================================
+       SAAT UKURAN DIUBAH
+    ===================================================== */
+
+    [
+        rowsAElement,
+        colsAElement,
+        rowsBElement,
+        colsBElement
+
+    ].forEach(function (select) {
+
+        if (!select) return;
+
+
+        select.addEventListener(
+            "change",
+            function () {
+
+                setTimeout(
+                    function () {
+
+                        updateRREFSizeOptions();
+
+                    },
+                    0
+                );
+
+            }
+        );
+
+    });
+
+
+    /* =====================================================
+       INITIAL
+    ===================================================== */
+
+    setTimeout(
+        function () {
+
+            updateRREFSizeOptions();
+
+        },
+        100
+    );
+
+
+})();
